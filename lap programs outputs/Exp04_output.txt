@@ -1,0 +1,177 @@
+========================================================================
+EXPERIMENT 4 - SQL DDL, DML and Advanced Queries : OUTPUT
+========================================================================
+HOW THIS OUTPUT WAS PRODUCED
+The MySQL server is not available in the chat environment, so the SAME data and the
+SAME logic of the .sql file were executed in SQLite 3.45 with the current date fixed to
+2026-12-09 (queries use relative dates, so on another day the dates and some counts shift).
+Row values and result sets are real; only MySQL-specific items (error-message text,
+EXPLAIN plans, timings) are marked as 'expected' where they appear.
+(Run Exp02 first; this output continues from the Exp02 data.)
+
+mysql> ALTER TABLE Patient ADD COLUMN emergency_contact ...;   Query OK, 0 rows affected
+mysql> CREATE TRIGGER trg_appt_no_past_insert ...;  Query OK
+mysql> CREATE INDEX idx_appt_doctor ON Appointment (doctor_id);  Query OK
+
+mysql> -- (a) emergency_contact added
++------------+--------------+------------+-------------------+
+| patient_id | name         | phone      | emergency_contact |
++------------+--------------+------------+-------------------+
+| 1          | Lakshmi Devi | 9440011001 | 9000000001        |
+| 2          | Suresh Babu  | 9440011002 | 9000000002        |
+| 3          | Fatima Begum | 9440011003 | NULL              |
++------------+--------------+------------+-------------------+
+3 rows in set
+
+-- Trigger test (EXPECTED): INSERT ... appt_date '2020-01-01'  ->  ERROR 1644 (45000): Appointment date cannot be in the past
+
+mysql> -- (b1) doctor 1 appointments BEFORE update
++----------------+-----------+-----------+
+| appointment_id | doctor_id | status    |
++----------------+-----------+-----------+
+| 13             | 1         | completed |
+| 1              | 1         | confirmed |
+| 2              | 1         | pending   |
++----------------+-----------+-----------+
+3 rows in set
+
+Query OK, 1 row affected (pending -> confirmed)
+
+mysql> -- (b1) doctor 1 appointments AFTER update
++----------------+-----------+-----------+
+| appointment_id | doctor_id | status    |
++----------------+-----------+-----------+
+| 13             | 1         | completed |
+| 1              | 1         | confirmed |
+| 2              | 1         | confirmed |
++----------------+-----------+-----------+
+3 rows in set
+
+mysql> -- (b2) old appointments
++------------------+
+| old_appointments |
++------------------+
+| 2                |
++------------------+
+1 row in set
+
+Query OK, 2 rows affected (their prescriptions were removed by ON DELETE CASCADE)
+
+mysql> -- remaining
++------------------------+
+| remaining_appointments |
++------------------------+
+| 13                     |
++------------------------+
+1 row in set
+
+mysql> -- (b3) new prescriptions (prescription_no = 3)
++----------------+-----------------+--------------+------------------------+
+| appointment_id | prescription_no | medicines    | dosage                 |
++----------------+-----------------+--------------+------------------------+
+| 11             | 3               | Vitamin D3   | 60000 IU weekly        |
+| 4              | 3               | Paracetamol  | 500 mg SOS             |
+| 5              | 3               | Calcium      | 500 mg once daily      |
+| 7              | 3               | Paracetamol  | 650 mg twice daily     |
+| 9              | 3               | Pantoprazole | 40 mg before breakfast |
++----------------+-----------------+--------------+------------------------+
+5 rows in set
+
+------------------------------------------------------------------------
+(c) DQL QUERIES
+------------------------------------------------------------------------
+mysql> -- Q1 patients with doctor and department (4-table INNER JOIN)
++------------+----------------+------------------+------------------+
+| patient_id | patient        | doctor           | department       |
++------------+----------------+------------------+------------------+
+| 1          | Lakshmi Devi   | Dr. Ravi Shankar | Cardiology       |
+| 1          | Lakshmi Devi   | Dr. Venu Gopal   | General Medicine |
+| 2          | Suresh Babu    | Dr. Ravi Shankar | Cardiology       |
+| 3          | Fatima Begum   | Dr. Meera Iyer   | Neurology        |
+| 3          | Fatima Begum   | Dr. Venu Gopal   | General Medicine |
+| 4          | Venkat Naidu   | Dr. Anil Reddy   | Orthopedics      |
+| 5          | Anitha Kumari  | Dr. Sunita Rao   | Pediatrics       |
+| 6          | Ramana Murthy  | Dr. Venu Gopal   | General Medicine |
+| 7          | Sandhya Rani   | Dr. Venu Gopal   | General Medicine |
+| 8          | Mohammed Irfan | Dr. Pooja Sharma | Dermatology      |
+| 9          | Padmavathi     | Dr. Farhan Ali   | ENT              |
+| 10         | Harsha Vardhan | Dr. Kavitha Nair | Gynecology       |
+| 12         | Swathi Reddy   | Dr. Meera Iyer   | Neurology        |
++------------+----------------+------------------+------------------+
+13 rows in set
+
+mysql> -- Q2 doctors with no appointments this month (Dec 2026)
++-----------+--------------------+--------------------+
+| doctor_id | name               | specialization     |
++-----------+--------------------+--------------------+
+| 7         | Dr. Farhan Ali     | ENT Specialist     |
+| 9         | Dr. Prakash Rao    | Cardiologist       |
+| 10        | Dr. Neha Gupta     | Neurologist        |
+| 11        | Dr. Sridhar Babu   | Orthopedic Surgeon |
+| 12        | Dr. Latha Kumari   | Pediatrician       |
+| 13        | Dr. Imran Khan     | General Physician  |
+| 14        | Dr. Divya Menon    | Dermatologist      |
+| 15        | Dr. Harish Chandra | ENT Specialist     |
++-----------+--------------------+--------------------+
+8 rows in set
+
+mysql> -- Q3 appointments per doctor
++-----------+------------------+--------------------+
+| doctor_id | name             | total_appointments |
++-----------+------------------+--------------------+
+| 6         | Dr. Venu Gopal   | 4                  |
+| 2         | Dr. Meera Iyer   | 2                  |
+| 1         | Dr. Ravi Shankar | 2                  |
++-----------+------------------+--------------------+
+3 rows in set
+
+mysql> -- Q4 most prescribed medicine
++-------------+------------------+
+| medicines   | times_prescribed |
++-------------+------------------+
+| Paracetamol | 7                |
++-------------+------------------+
+1 row in set
+
+mysql> -- Q5 average duration per department
++------------------+------------------+--------------+
+| department       | avg_duration_min | appointments |
++------------------+------------------+--------------+
+| Gynecology       | 40.0             | 1            |
+| Neurology        | 37.5             | 2            |
+| Orthopedics      | 30.0             | 1            |
+| ENT              | 30.0             | 1            |
+| Cardiology       | 25.0             | 2            |
+| Pediatrics       | 25.0             | 1            |
+| General Medicine | 23.75            | 4            |
+| Dermatology      | 20.0             | 1            |
++------------------+------------------+--------------+
+8 rows in set
+
+mysql> -- Q6 patients who visited more than one department
++------------+--------------+---------------------+
+| patient_id | name         | departments_visited |
++------------+--------------+---------------------+
+| 1          | Lakshmi Devi | 2                   |
+| 3          | Fatima Begum | 2                   |
++------------+--------------+---------------------+
+2 rows in set
+
+mysql> -- Q7 duplicate phone numbers
++------------+------------------+-----------------------------+
+| phone      | patients_sharing | patient_names               |
++------------+------------------+-----------------------------+
+| 9440011002 | 2                | Suresh Babu, Meena Kumari   |
+| 9440011004 | 2                | Venkat Naidu, Narasimha Rao |
++------------+------------------+-----------------------------+
+2 rows in set
+
+mysql> -- Q8 top 3 wards by occupancy %
++---------+-----------+----------+----------+---------------+
+| ward_no | type      | capacity | occupied | occupancy_pct |
++---------+-----------+----------+----------+---------------+
+| 201     | ICU       | 6        | 3        | 50.0          |
+| 301     | Private   | 4        | 1        | 25.0          |
+| 501     | Pediatric | 12       | 2        | 16.67         |
++---------+-----------+----------+----------+---------------+
+3 rows in set

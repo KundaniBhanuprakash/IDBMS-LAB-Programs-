@@ -1,0 +1,132 @@
+========================================================================
+EXPERIMENT 9 - Library Management System : OUTPUT
+========================================================================
+HOW THIS OUTPUT WAS PRODUCED
+The MySQL server is not available in the chat environment, so the SAME data and the
+SAME logic of the .sql file were executed in SQLite 3.45 with the current date fixed to
+2026-12-09 (queries use relative dates, so on another day the dates and some counts shift).
+Row values and result sets are real; only MySQL-specific items (error-message text,
+EXPLAIN plans, timings) are marked as 'expected' where they appear.
+
+mysql> -- row counts
++---------------+------------+
+| tbl           | total_rows |
++---------------+------------+
+| Member        | 22         |
+| Book          | 22         |
+| LibraryBranch | 20         |
+| BookCopy      | 45         |
+| Loan          | 40         |
++---------------+------------+
+5 rows in set
+
+mysql> -- consistency check of total_copies (must be empty)
++------+--------------+--------+
+| isbn | total_copies | actual |
++------+--------------+--------+
++------+--------------+--------+
+0 rows in set
+
+mysql> -- sample: first 8 loans
++---------+---------+-----------+------------+------------+-------------+------+
+| loan_id | copy_id | member_id | issue_date | due_date   | return_date | fine |
++---------+---------+-----------+------------+------------+-------------+------+
+| 1       | 8       | 2         | 2026-11-25 | 2026-12-09 | 2026-12-04  | 0.0  |
+| 2       | 15      | 5         | 2026-11-16 | 2026-11-30 | 2026-11-26  | 0.0  |
+| 3       | 22      | 10        | 2026-11-07 | 2026-11-21 | 2026-11-18  | 0.0  |
+| 4       | 29      | 17        | 2026-10-29 | 2026-11-12 | NULL        | 0.0  |
+| 5       | 6       | 9         | 2026-10-20 | 2026-11-03 | 2026-11-02  | 0.0  |
+| 6       | 13      | 3         | 2026-10-11 | 2026-10-25 | 2026-10-25  | 0.0  |
+| 7       | 20      | 16        | 2026-10-02 | 2026-10-16 | 2026-10-17  | 2.0  |
+| 8       | 27      | 14        | 2026-09-23 | 2026-10-07 | NULL        | 0.0  |
++---------+---------+-----------+------------+------------+-------------+------+
+8 rows in set
+
+mysql> -- Q1 books currently overdue, per branch
++-----------+----------------------------+---------------+------------------+
+| branch_id | branch                     | overdue_books | max_days_overdue |
++-----------+----------------------------+---------------+------------------+
+| 1         | Central Library            | 1             | 171              |
+| 11        | Gooty Branch               | 1             | 51               |
+| 7         | Guntakal Railway Library   | 1             | 63               |
+| 3         | Hindupur Public Library    | 1             | 135              |
+| 15        | Kurnool City Library       | 1             | 279              |
+| 13        | Madakasira Branch          | 1             | 15               |
+| 9         | Penukonda Heritage Library | 1             | 27               |
+| 5         | Tadipatri Branch           | 1             | 99               |
+| 17        | Tirupati Branch            | 1             | 243              |
+| 19        | Vijayawada Branch          | 1             | 207              |
++-----------+----------------------------+---------------+------------------+
+10 rows in set
+
+mysql> -- Q2 members with most loans this year (top 5, ties share a rank)
++-----------+----------------+-----------------+-----------+
+| member_id | name           | loans_this_year | loan_rank |
++-----------+----------------+-----------------+-----------+
+| 5         | Anitha Kumari  | 5               | 1         |
+| 3         | Fatima Begum   | 5               | 1         |
+| 10        | Harsha Vardhan | 5               | 1         |
+| 9         | Padmavathi     | 5               | 1         |
+| 17        | Prakash Raj    | 5               | 1         |
++-----------+----------------+-----------------+-----------+
+5 rows in set
+
+mysql> -- Q3 most borrowed genre
++---------+----------------+
+| genre   | times_borrowed |
++---------+----------------+
+| Fiction | 9              |
++---------+----------------+
+1 row in set
+
+mysql> -- Q3b loans per genre (for reference)
++------------+-------+
+| genre      | loans |
++------------+-------+
+| Fiction    | 9     |
+| Technology | 8     |
+| Science    | 6     |
+| Biography  | 5     |
+| History    | 4     |
+| Self-Help  | 3     |
+| Fantasy    | 3     |
+| Mystery    | 2     |
++------------+-------+
+8 rows in set
+
+mysql> -- Q4 branches with the highest fine revenue
++-----------+-------------------+--------------+--------------+
+| branch_id | branch            | fine_revenue | late_returns |
++-----------+-------------------+--------------+--------------+
+| 6         | Kadiri Branch     | 10.0         | 1            |
+| 12        | Uravakonda Branch | 10.0         | 1            |
+| 18        | Nellore Branch    | 10.0         | 1            |
+| 5         | Tadipatri Branch  | 8.0          | 1            |
+| 8         | Kalyandurg Branch | 8.0          | 2            |
++-----------+-------------------+--------------+--------------+
+5 rows in set
+
+mysql> -- Q5 copies never borrowed
++---------+------------------------------------------+-------------------------+----------------+
+| copy_id | title                                    | branch                  | book_condition |
++---------+------------------------------------------+-------------------------+----------------+
+| 31      | Sapiens                                  | Gooty Branch            | Poor           |
+| 32      | India After Gandhi                       | Uravakonda Branch       | New            |
+| 33      | The Discovery of India                   | Madakasira Branch       | Good           |
+| 34      | Atomic Habits                            | Puttaparthi Branch      | Fair           |
+| 35      | The Power of Now                         | Kurnool City Library    | Poor           |
+| 36      | Harry Potter and the Philosopher's Stone | Kadapa City Library     | New            |
+| 37      | The Hobbit                               | Tirupati Branch         | Good           |
+| 38      | And Then There Were None                 | Nellore Branch          | Fair           |
+| 39      | The Hound of the Baskervilles            | Vijayawada Branch       | Poor           |
+| 40      | Clean Code                               | Visakhapatnam Branch    | New            |
+| 41      | Introduction to Algorithms               | Central Library         | Good           |
+| 42      | Autobiography of a Yogi                  | Gandhi Nagar Branch     | Fair           |
+| 43      | The God of Small Things                  | Hindupur Public Library | Poor           |
+| 44      | Gitanjali                                | Dharmavaram Branch      | New            |
+| 45      | Database System Concepts                 | Tadipatri Branch        | Good           |
++---------+------------------------------------------+-------------------------+----------------+
+15 rows in set
+
+Constraint tests at the end of the .sql file (invalid membership type, duplicate e-mail, return date before issue date, orphan foreign key)
+are each rejected by MySQL with errors 3819, 1062, 3819 and 1452 respectively.

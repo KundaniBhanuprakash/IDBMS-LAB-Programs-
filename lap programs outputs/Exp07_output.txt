@@ -1,0 +1,204 @@
+========================================================================
+EXPERIMENT 7 - Functional Dependencies and Attribute Closure : OUTPUT
+========================================================================
+HOW THIS OUTPUT WAS PRODUCED
+The MySQL server is not available in the chat environment, so the SAME data and the
+SAME logic of the .sql file were executed in SQLite 3.45 with the current date fixed to
+2026-12-09 (queries use relative dates, so on another day the dates and some counts shift).
+Row values and result sets are real; only MySQL-specific items (error-message text,
+EXPLAIN plans, timings) are marked as 'expected' where they appear.
+The stored procedure attribute_closure() was reproduced with the same algorithm (fixed-point over the same 16 FDs).
+
+mysql> -- HOSPITAL_BILLING (6 rows)
++------------+---------------+-----------+---------+------------------+----------------+---------+-----------+
+| patient_id | patient_name  | doctor_id | dept_id | appointment_date | medicine_codes | ward_no | ward_type |
++------------+---------------+-----------+---------+------------------+----------------+---------+-----------+
+| 1          | Lakshmi Devi  | 1         | 1       | 2026-01-10       | M01,M02        | 301     | Private   |
+| 1          | Lakshmi Devi  | 6         | 6       | 2026-02-05       | M03            | 101     | General   |
+| 2          | Suresh Babu   | 1         | 1       | 2026-01-20       | M01            | 201     | ICU       |
+| 4          | Venkat Naidu  | 3         | 3       | 2026-02-15       | M04,M05,M06    | 101     | General   |
+| 5          | Anitha Kumari | 4         | 4       | 2026-03-01       | M05,M07        | 301     | Private   |
+| 4          | Venkat Naidu  | 1         | 1       | 2026-03-10       | M01            | 201     | ICU       |
++------------+---------------+-----------+---------+------------------+----------------+---------+-----------+
+6 rows in set
+
+mysql> -- FD data checks (violations = 0 means the FD holds in the data)
++---------------------------------------------------------------------------+------------+
+| fd                                                                        | violations |
++---------------------------------------------------------------------------+------------+
+| FD1  patient_id -> patient_name                                           | 0          |
+| FD2  patient_id -> patient_phone                                          | 0          |
+| FD3  doctor_id -> doctor_name                                             | 0          |
+| FD4  doctor_id -> doctor_specialization                                   | 0          |
+| FD5  doctor_id -> dept_id                                                 | 0          |
+| FD6  dept_id -> dept_name                                                 | 0          |
+| FD7  ward_no -> ward_type                                                 | 0          |
+| FD8  ward_type -> ward_charges                                            | 0          |
+| FD9  ward_no -> ward_charges                                              | 0          |
+| FD10 doctor_id -> dept_name                                               | 0          |
+| FD11-16 {patient_id,doctor_id,appointment_date} -> all billing attributes | 0          |
+| NOT an FD: patient_id -> doctor_id (expect > 0)                           | 2          |
++---------------------------------------------------------------------------+------------+
+12 rows in set
+
+mysql> -- (b) closure of 5 attribute sets
+mysql> CALL attribute_closure('patient_id','');
++---------------+---------------------------------------+--------------+----------------+
+| attribute_set | closure                               | closure_size | verdict        |
++---------------+---------------------------------------+--------------+----------------+
+| patient_id    | patient_id,patient_name,patient_phone | 3            | not a superkey |
++---------------+---------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('doctor_id','');
++---------------+---------------------------------------------------------------+--------------+----------------+
+| attribute_set | closure                                                       | closure_size | verdict        |
++---------------+---------------------------------------------------------------+--------------+----------------+
+| doctor_id     | dept_id,dept_name,doctor_id,doctor_name,doctor_specialization | 5            | not a superkey |
++---------------+---------------------------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('ward_no','');
++---------------+--------------------------------+--------------+----------------+
+| attribute_set | closure                        | closure_size | verdict        |
++---------------+--------------------------------+--------------+----------------+
+| ward_no       | ward_charges,ward_no,ward_type | 3            | not a superkey |
++---------------+--------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('patient_id,doctor_id,appointment_date','');
++---------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+----------+
+| attribute_set                         | closure                                                                                                                                                                                                          | closure_size | verdict  |
++---------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+----------+
+| patient_id,doctor_id,appointment_date | amounts,appointment_date,bill_date,dept_id,dept_name,doctor_id,doctor_name,doctor_specialization,medicine_codes,medicine_names,patient_id,patient_name,patient_phone,total_amount,ward_charges,ward_no,ward_type | 17           | SUPERKEY |
++---------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+----------+
+1 row in set
+
+mysql> CALL attribute_closure('dept_id,ward_type','');
++-------------------+------------------------------------------+--------------+----------------+
+| attribute_set     | closure                                  | closure_size | verdict        |
++-------------------+------------------------------------------+--------------+----------------+
+| dept_id,ward_type | dept_id,dept_name,ward_charges,ward_type | 4            | not a superkey |
++-------------------+------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> -- (c) candidate-key test
+mysql> CALL attribute_closure('patient_id,doctor_id,appointment_date','');
++---------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+----------+
+| attribute_set                         | closure                                                                                                                                                                                                          | closure_size | verdict  |
++---------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+----------+
+| patient_id,doctor_id,appointment_date | amounts,appointment_date,bill_date,dept_id,dept_name,doctor_id,doctor_name,doctor_specialization,medicine_codes,medicine_names,patient_id,patient_name,patient_phone,total_amount,ward_charges,ward_no,ward_type | 17           | SUPERKEY |
++---------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+----------+
+1 row in set
+
+mysql> CALL attribute_closure('patient_id,doctor_id','');
++----------------------+-----------------------------------------------------------------------------------------------------+--------------+----------------+
+| attribute_set        | closure                                                                                             | closure_size | verdict        |
++----------------------+-----------------------------------------------------------------------------------------------------+--------------+----------------+
+| patient_id,doctor_id | dept_id,dept_name,doctor_id,doctor_name,doctor_specialization,patient_id,patient_name,patient_phone | 8            | not a superkey |
++----------------------+-----------------------------------------------------------------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('patient_id,appointment_date','');
++-----------------------------+--------------------------------------------------------+--------------+----------------+
+| attribute_set               | closure                                                | closure_size | verdict        |
++-----------------------------+--------------------------------------------------------+--------------+----------------+
+| patient_id,appointment_date | appointment_date,patient_id,patient_name,patient_phone | 4            | not a superkey |
++-----------------------------+--------------------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('doctor_id,appointment_date','');
++----------------------------+--------------------------------------------------------------------------------+--------------+----------------+
+| attribute_set              | closure                                                                        | closure_size | verdict        |
++----------------------------+--------------------------------------------------------------------------------+--------------+----------------+
+| doctor_id,appointment_date | appointment_date,dept_id,dept_name,doctor_id,doctor_name,doctor_specialization | 6            | not a superkey |
++----------------------------+--------------------------------------------------------------------------------+--------------+----------------+
+1 row in set
+
+=> the only candidate key is {patient_id, doctor_id, appointment_date}.
+
+mysql> -- (d) canonical cover step 2 - extraneous LHS attribute test
+mysql> CALL attribute_closure('doctor_id,appointment_date','');
++----------------------------+--------------------------------------------------------------------------------+--------------+----------------+
+| attribute_set              | closure                                                                        | closure_size | verdict        |
++----------------------------+--------------------------------------------------------------------------------+--------------+----------------+
+| doctor_id,appointment_date | appointment_date,dept_id,dept_name,doctor_id,doctor_name,doctor_specialization | 6            | not a superkey |
++----------------------------+--------------------------------------------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('patient_id,appointment_date','');
++-----------------------------+--------------------------------------------------------+--------------+----------------+
+| attribute_set               | closure                                                | closure_size | verdict        |
++-----------------------------+--------------------------------------------------------+--------------+----------------+
+| patient_id,appointment_date | appointment_date,patient_id,patient_name,patient_phone | 4            | not a superkey |
++-----------------------------+--------------------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('patient_id,doctor_id','');
++----------------------+-----------------------------------------------------------------------------------------------------+--------------+----------------+
+| attribute_set        | closure                                                                                             | closure_size | verdict        |
++----------------------+-----------------------------------------------------------------------------------------------------+--------------+----------------+
+| patient_id,doctor_id | dept_id,dept_name,doctor_id,doctor_name,doctor_specialization,patient_id,patient_name,patient_phone | 8            | not a superkey |
++----------------------+-----------------------------------------------------------------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> -- (d) canonical cover step 3 - redundant FD test (FD excluded)
+mysql> CALL attribute_closure('ward_no','9');
++---------------+--------------------------------+--------------+----------------+
+| attribute_set | closure                        | closure_size | verdict        |
++---------------+--------------------------------+--------------+----------------+
+| ward_no       | ward_charges,ward_no,ward_type | 3            | not a superkey |
++---------------+--------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('doctor_id','10');
++---------------+---------------------------------------------------------------+--------------+----------------+
+| attribute_set | closure                                                       | closure_size | verdict        |
++---------------+---------------------------------------------------------------+--------------+----------------+
+| doctor_id     | dept_id,dept_name,doctor_id,doctor_name,doctor_specialization | 5            | not a superkey |
++---------------+---------------------------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('ward_no','7');
++---------------+----------------------+--------------+----------------+
+| attribute_set | closure              | closure_size | verdict        |
++---------------+----------------------+--------------+----------------+
+| ward_no       | ward_charges,ward_no | 2            | not a superkey |
++---------------+----------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('ward_type','8');
++---------------+-----------+--------------+----------------+
+| attribute_set | closure   | closure_size | verdict        |
++---------------+-----------+--------------+----------------+
+| ward_type     | ward_type | 1            | not a superkey |
++---------------+-----------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('doctor_id','5');
++---------------+-------------------------------------------------------+--------------+----------------+
+| attribute_set | closure                                               | closure_size | verdict        |
++---------------+-------------------------------------------------------+--------------+----------------+
+| doctor_id     | dept_name,doctor_id,doctor_name,doctor_specialization | 4            | not a superkey |
++---------------+-------------------------------------------------------+--------------+----------------+
+1 row in set
+
+mysql> CALL attribute_closure('dept_id','6');
++---------------+---------+--------------+----------------+
+| attribute_set | closure | closure_size | verdict        |
++---------------+---------+--------------+----------------+
+| dept_id       | dept_id | 1            | not a superkey |
++---------------+---------+--------------+----------------+
+1 row in set
+
+Reading of step 3:
+  excluding FD9  -> ward_no still gives ward_charges  => FD9  REDUNDANT
+  excluding FD10 -> doctor_id still gives dept_name   => FD10 REDUNDANT
+  excluding FD5/6/7/8 -> the target attribute is lost  => those FDs are needed
+CANONICAL COVER:
+  patient_id -> patient_name, patient_phone
+  doctor_id  -> doctor_name, doctor_specialization, dept_id
+  dept_id    -> dept_name
+  ward_no    -> ward_type
+  ward_type  -> ward_charges
+  {patient_id, doctor_id, appointment_date} -> bill_date, total_amount, medicine_codes, medicine_names, amounts, ward_no

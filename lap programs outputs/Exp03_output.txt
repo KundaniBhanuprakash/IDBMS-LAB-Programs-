@@ -1,0 +1,70 @@
+========================================================================
+EXPERIMENT 3 - EER Specialisation and Generalisation : OUTPUT
+========================================================================
+HOW THIS OUTPUT WAS PRODUCED
+The MySQL server is not available in the chat environment, so the SAME data and the
+SAME logic of the .sql file were executed in SQLite 3.45 with the current date fixed to
+2026-12-09 (queries use relative dates, so on another day the dates and some counts shift).
+Row values and result sets are real; only MySQL-specific items (error-message text,
+EXPLAIN plans, timings) are marked as 'expected' where they appear.
+
+mysql> source Exp03_EER_Specialisation_Generalisation.sql;   (database hospital_eer_db: Person, Doctor, Patient, Staff + trigger)
+
+mysql> -- SELECT * FROM Person
++-----------+------------------+------------+------------+-------------+
+| person_id | name             | dob        | phone      | person_type |
++-----------+------------------+------------+------------+-------------+
+| 1         | Dr. Ravi Shankar | 1975-04-10 | 9885000001 | D           |
+| 2         | Dr. Meera Iyer   | 1980-09-22 | 9885000002 | D           |
+| 3         | Dr. Anil Reddy   | 1972-01-15 | 9885000003 | D           |
+| 4         | Lakshmi Devi     | 1985-03-12 | 9440011001 | P           |
+| 5         | Suresh Babu      | 1978-07-25 | 9440011002 | P           |
+| 6         | Fatima Begum     | 1992-11-02 | 9440011003 | P           |
+| 7         | Venkat Naidu     | 1965-01-30 | 9440011004 | P           |
+| 8         | Padma Kumari     | 1988-06-05 | 9440022008 | S           |
+| 9         | Ravi Teja        | 1994-12-12 | 9440022009 | S           |
+| 10        | Dr. Kavitha Nair | 1983-02-28 | 9885000008 | D           |
++-----------+------------------+------------+------------+-------------+
+10 rows in set
+
+mysql> -- (d) all persons with subclass type (LEFT JOIN across all subclass tables)
++-----------+------------------+----------------+--------------------+-------------+---------------------+
+| person_id | name             | subclass_type  | specialization     | blood_group | role                |
++-----------+------------------+----------------+--------------------+-------------+---------------------+
+| 1         | Dr. Ravi Shankar | Doctor         | Cardiologist       | NULL        | NULL                |
+| 2         | Dr. Meera Iyer   | Doctor         | Neurologist        | NULL        | NULL                |
+| 3         | Dr. Anil Reddy   | Doctor + Staff | Orthopedic Surgeon | NULL        | Head of Orthopedics |
+| 4         | Lakshmi Devi     | Patient        | NULL               | B+          | NULL                |
+| 5         | Suresh Babu      | Patient        | NULL               | O+          | NULL                |
+| 6         | Fatima Begum     | Patient        | NULL               | A+          | NULL                |
+| 7         | Venkat Naidu     | Patient        | NULL               | AB+         | NULL                |
+| 8         | Padma Kumari     | Staff          | NULL               | NULL        | Senior Nurse        |
+| 9         | Ravi Teja        | Staff          | NULL               | NULL        | Receptionist        |
+| 10        | Dr. Kavitha Nair | Doctor + Staff | Gynecologist       | NULL        | Head of Gynecology  |
++-----------+------------------+----------------+--------------------+-------------+---------------------+
+10 rows in set
+
+mysql> -- Overlap check: persons who are both Doctor and Staff
++-----------+------------------+
+| person_id | name             |
++-----------+------------------+
+| 3         | Dr. Anil Reddy   |
+| 10        | Dr. Kavitha Nair |
++-----------+------------------+
+2 rows in set
+
+mysql> -- Disjointness check (must be empty)
++-----------+
+| person_id |
++-----------+
++-----------+
+0 rows in set
+
+-- constraint tests (both rejected)
+T1 expected in MySQL: ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (... fk_patient_person ...)
+T2 expected in MySQL: ERROR 1644 (45000): A patient cannot be registered as staff
+-- verification run (SQLite wording):
+T1 doctor 1 also as patient: rejected -> FOREIGN KEY constraint failed
+T2 patient 4 as staff: rejected -> A patient cannot be registered as staff
+
+Reverse engineering in MySQL Workbench (Database > Reverse Engineer) is a GUI step; its screenshot must be attached manually.

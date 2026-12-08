@@ -1,0 +1,118 @@
+========================================================================
+EXPERIMENT 6 - Query Optimization and Relational Algebra : OUTPUT
+========================================================================
+HOW THIS OUTPUT WAS PRODUCED
+The MySQL server is not available in the chat environment, so the SAME data and the
+SAME logic of the .sql file were executed in SQLite 3.45 with the current date fixed to
+2026-12-09 (queries use relative dates, so on another day the dates and some counts shift).
+Row values and result sets are real; only MySQL-specific items (error-message text,
+EXPLAIN plans, timings) are marked as 'expected' where they appear.
+IMPORTANT: part (a) and (c) below are TIMINGS and EXPLAIN plans. They were measured in SQLite on 100,000 random rows
+to show the SHAPE of the result (full scan -> index search, speed-up ratio). MySQL 'EXPLAIN ANALYZE' text and the
+millisecond values will differ on your machine - re-run the .sql file and paste your own numbers.
+Parts (b) and (d) are logical results and are identical in MySQL.
+
+mysql> -- SELECT COUNT(*) FROM appointment_big
++----------------------+
+| appointment_big_rows |
++----------------------+
+| 100000               |
++----------------------+
+1 row in set
+
+mysql> -- SELECT COUNT(*) FROM patient_big
++------------------+
+| patient_big_rows |
++------------------+
+| 10000            |
++------------------+
+1 row in set
+
+mysql> -- (a) 5 analytical queries: before vs after indexes (SQLite timing, median of 7 runs, ms)
++-------+------------------------------------------------+----------------------------+----------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+----------+---------+
+| query | description                                    | index created              | plan BEFORE                                        | plan AFTER                                                                                                                                                           | before_ms | after_ms | speedup |
++-------+------------------------------------------------+----------------------------+----------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+----------+---------+
+| Q1    | count for one doctor (single-column index)     | INDEX idx_big_doctor       | SCAN appointment_big                               | SEARCH appointment_big USING COVERING INDEX idx_big_doctor (doctor_id=?)                                                                                             | 4.583     | 0.223    | 20.5 x  |
+| Q2    | completed in date range (composite)            | INDEX idx_big_status_date  | SCAN appointment_big                               | SEARCH appointment_big USING COVERING INDEX idx_big_status_date (status=? AND appt_date>? AND appt_date<?)                                                           | 9.324     | 1.593    | 5.9 x   |
+| Q3    | per doctor last 90 days (covering)             | INDEX idx_big_date_doctor  | SCAN appointment_big; USE TEMP B-TREE FOR GROUP BY | SEARCH appointment_big USING COVERING INDEX idx_big_date_doctor (appt_date>?); USE TEMP B-TREE FOR GROUP BY  (index forced: SQLite planner preferred idx_big_doctor) | 8.457     | 2.154    | 3.9 x   |
+| Q4    | history of one patient (composite filter+sort) | INDEX idx_big_patient_date | SCAN appointment_big; USE TEMP B-TREE FOR ORDER BY | SEARCH appointment_big USING INDEX idx_big_patient_date (patient_id=?)                                                                                               | 4.295     | 0.014    | 317.9 x |
+| Q5    | avg duration per status, one doctor (covering) | INDEX idx_big_doc_stat_dur | SCAN appointment_big; USE TEMP B-TREE FOR GROUP BY | SEARCH appointment_big USING COVERING INDEX idx_big_doc_stat_dur (doctor_id=?)                                                                                       | 5.587     | 0.677    | 8.3 x   |
++-------+------------------------------------------------+----------------------------+----------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+----------+---------+
+5 rows in set
+
+Query type that benefited most in this run: Q4 (history of one patient (composite filter+sort)).
+
+mysql> -- (b) relational algebra vs SQL: result-set comparison
++----------+----------+---------+------------+--------+
+| query_no | rows_sql | rows_ra | rows_union | result |
++----------+----------+---------+------------+--------+
+| RA-1     | 4        | 4       | 4          | MATCH  |
+| RA-2     | 15       | 15      | 15         | MATCH  |
+| RA-3     | 30       | 30      | 30         | MATCH  |
+| RA-4     | 7        | 7       | 7          | MATCH  |
+| RA-5     | 2        | 2       | 2          | MATCH  |
++----------+----------+---------+------------+--------+
+5 rows in set
+
+RA expressions used:
+  RA-1 : pi_{patient_id,name}(sigma_{blood_group=O+}(Patient))
+  RA-2 : pi_{patient_name,doctor_name}(Patient |x| Appointment |x| Doctor)
+  RA-3 : pi_{name}(Doctor) U pi_{name}(Patient)
+  RA-4 : pi_{doctor_id}(Doctor) - pi_{doctor_id}(Appointment)
+  RA-5 : pi_{doctor_name}(rho(Doctor) |x| sigma_{name=Cardiology}(Department))
+
+mysql> -- RA-4 result (doctors who never had an appointment)
++-----------+
+| doctor_id |
++-----------+
+| 9         |
+| 10        |
+| 11        |
+| 12        |
+| 13        |
+| 14        |
+| 15        |
++-----------+
+7 rows in set
+
+mysql> -- (c) Version A - filters after the joins
++------------+-------------------------+
+| department | completed_last_180_days |
++------------+-------------------------+
+| Cardiology | 859                     |
++------------+-------------------------+
+1 row in set
+
+mysql> -- (c) Version B - predicate pushdown (same result expected)
++------------+-------------------------+
+| department | completed_last_180_days |
++------------+-------------------------+
+| Cardiology | 859                     |
++------------+-------------------------+
+1 row in set
+
+(c) timing (SQLite, median of 7, with the Q2 composite index present): Version A = 4.330 ms, Version B = 4.295 ms
+Observation: the optimizer already pushes simple predicates down, so both forms give the same plan/result and nearly the same time; the benefit of manual rewriting is largest when the optimizer cannot merge the subqueries.
+
+mysql> -- (d) Q1 manual query: patients with blood group O+
++----------------+
+| name           |
++----------------+
+| Suresh Babu    |
+| Mohammed Irfan |
+| Swathi Reddy   |
+| Narasimha Rao  |
++----------------+
+4 rows in set
+
+mysql> -- (d) Q5 manual query: unpaid balance > 5000
++---------------+---------+
+| name          | balance |
++---------------+---------+
+| Padmavathi    | 6000.0  |
+| Gopal Krishna | 8000.0  |
++---------------+---------+
+2 rows in set
+
+(d) The ChatGPT-generated SQL, its classification (correct / schema hallucination / join error / aggregate error) and the accuracy %
+are produced by YOU: paste the AI queries into text2sql_eval and run the summary queries at the end of the .sql file.

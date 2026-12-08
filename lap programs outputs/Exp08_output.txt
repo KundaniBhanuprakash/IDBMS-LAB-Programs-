@@ -1,0 +1,212 @@
+========================================================================
+EXPERIMENT 8 - Normalization 1NF to BCNF : OUTPUT
+========================================================================
+HOW THIS OUTPUT WAS PRODUCED
+The MySQL server is not available in the chat environment, so the SAME data and the
+SAME logic of the .sql file were executed in SQLite 3.45 with the current date fixed to
+2026-12-09 (queries use relative dates, so on another day the dates and some counts shift).
+Row values and result sets are real; only MySQL-specific items (error-message text,
+EXPLAIN plans, timings) are marked as 'expected' where they appear.
+
+mysql> -- (a) 1NF table HB_1NF (5 sample records)
++------------+--------------+-----------+------------------+---------------+---------------+--------+--------------+---------+-----------+
+| patient_id | patient_name | doctor_id | appointment_date | medicine_code | medicine_name | amount | total_amount | ward_no | ward_type |
++------------+--------------+-----------+------------------+---------------+---------------+--------+--------------+---------+-----------+
+| 1          | Lakshmi Devi | 1         | 2026-01-10       | M01           | Aspirin       | 45.0   | 3195.0       | 301     | Private   |
+| 1          | Lakshmi Devi | 1         | 2026-01-10       | M02           | Atorvastatin  | 150.0  | 3195.0       | 301     | Private   |
+| 1          | Lakshmi Devi | 6         | 2026-02-05       | M03           | Metformin     | 80.0   | 880.0        | 101     | General   |
+| 2          | Suresh Babu  | 1         | 2026-01-20       | M01           | Aspirin       | 45.0   | 5045.0       | 201     | ICU       |
+| 4          | Venkat Naidu | 1         | 2026-03-10       | M01           | Aspirin       | 45.0   | 5045.0       | 201     | ICU       |
++------------+--------------+-----------+------------------+---------------+---------------+--------+--------------+---------+-----------+
+5 rows in set
+
+mysql> -- (b) 2NF table n2_patient (partial dependencies removed)
++------------+--------------+---------------+
+| patient_id | patient_name | patient_phone |
++------------+--------------+---------------+
+| 1          | Lakshmi Devi | 9440011001    |
+| 2          | Suresh Babu  | 9440011002    |
+| 4          | Venkat Naidu | 9440011004    |
++------------+--------------+---------------+
+3 rows in set
+
+mysql> -- (b) 2NF table n2_doctor (partial dependencies removed)
++-----------+------------------+-----------------------+---------+------------------+
+| doctor_id | doctor_name      | doctor_specialization | dept_id | dept_name        |
++-----------+------------------+-----------------------+---------+------------------+
+| 1         | Dr. Ravi Shankar | Cardiologist          | 1       | Cardiology       |
+| 6         | Dr. Venu Gopal   | General Physician     | 6       | General Medicine |
++-----------+------------------+-----------------------+---------+------------------+
+2 rows in set
+
+mysql> -- (b) 2NF table n2_medicine (partial dependencies removed)
++---------------+---------------+
+| medicine_code | medicine_name |
++---------------+---------------+
+| M01           | Aspirin       |
+| M02           | Atorvastatin  |
+| M03           | Metformin     |
++---------------+---------------+
+3 rows in set
+
+mysql> -- (b) 2NF table n2_appt_bill (partial dependencies removed)
++------------+-----------+------------------+------------+--------------+---------+-----------+--------------+
+| patient_id | doctor_id | appointment_date | bill_date  | total_amount | ward_no | ward_type | ward_charges |
++------------+-----------+------------------+------------+--------------+---------+-----------+--------------+
+| 1          | 1         | 2026-01-10       | 2026-01-12 | 3195.0       | 301     | Private   | 3000.0       |
+| 1          | 6         | 2026-02-05       | 2026-02-05 | 880.0        | 101     | General   | 800.0        |
+| 2          | 1         | 2026-01-20       | 2026-01-22 | 5045.0       | 201     | ICU       | 5000.0       |
+| 4          | 1         | 2026-03-10       | 2026-03-11 | 5045.0       | 201     | ICU       | 5000.0       |
++------------+-----------+------------------+------------+--------------+---------+-----------+--------------+
+4 rows in set
+
+mysql> -- (b) 2NF table n2_bill_medicine (partial dependencies removed)
++------------+-----------+------------------+---------------+--------+
+| patient_id | doctor_id | appointment_date | medicine_code | amount |
++------------+-----------+------------------+---------------+--------+
+| 1          | 1         | 2026-01-10       | M01           | 45.0   |
+| 1          | 1         | 2026-01-10       | M02           | 150.0  |
+| 1          | 6         | 2026-02-05       | M03           | 80.0   |
+| 2          | 1         | 2026-01-20       | M01           | 45.0   |
+| 4          | 1         | 2026-03-10       | M01           | 45.0   |
++------------+-----------+------------------+---------------+--------+
+5 rows in set
+
+mysql> -- (c)/(d) 3NF = BCNF table patient
++------------+--------------+---------------+
+| patient_id | patient_name | patient_phone |
++------------+--------------+---------------+
+| 1          | Lakshmi Devi | 9440011001    |
+| 2          | Suresh Babu  | 9440011002    |
+| 4          | Venkat Naidu | 9440011004    |
++------------+--------------+---------------+
+3 rows in set
+
+mysql> -- (c)/(d) 3NF = BCNF table department
++---------+------------------+
+| dept_id | dept_name        |
++---------+------------------+
+| 1       | Cardiology       |
+| 6       | General Medicine |
++---------+------------------+
+2 rows in set
+
+mysql> -- (c)/(d) 3NF = BCNF table doctor
++-----------+------------------+-----------------------+---------+
+| doctor_id | doctor_name      | doctor_specialization | dept_id |
++-----------+------------------+-----------------------+---------+
+| 1         | Dr. Ravi Shankar | Cardiologist          | 1       |
+| 6         | Dr. Venu Gopal   | General Physician     | 6       |
++-----------+------------------+-----------------------+---------+
+2 rows in set
+
+mysql> -- (c)/(d) 3NF = BCNF table medicine
++---------------+---------------+
+| medicine_code | medicine_name |
++---------------+---------------+
+| M01           | Aspirin       |
+| M02           | Atorvastatin  |
+| M03           | Metformin     |
++---------------+---------------+
+3 rows in set
+
+mysql> -- (c)/(d) 3NF = BCNF table ward_type
++-----------+--------------+
+| ward_type | ward_charges |
++-----------+--------------+
+| Private   | 3000.0       |
+| General   | 800.0        |
+| ICU       | 5000.0       |
++-----------+--------------+
+3 rows in set
+
+mysql> -- (c)/(d) 3NF = BCNF table ward
++---------+-----------+
+| ward_no | ward_type |
++---------+-----------+
+| 301     | Private   |
+| 101     | General   |
+| 201     | ICU       |
++---------+-----------+
+3 rows in set
+
+mysql> -- (c)/(d) 3NF = BCNF table appt_bill
++------------+-----------+------------------+------------+--------------+---------+
+| patient_id | doctor_id | appointment_date | bill_date  | total_amount | ward_no |
++------------+-----------+------------------+------------+--------------+---------+
+| 1          | 1         | 2026-01-10       | 2026-01-12 | 3195.0       | 301     |
+| 1          | 6         | 2026-02-05       | 2026-02-05 | 880.0        | 101     |
+| 2          | 1         | 2026-01-20       | 2026-01-22 | 5045.0       | 201     |
+| 4          | 1         | 2026-03-10       | 2026-03-11 | 5045.0       | 201     |
++------------+-----------+------------------+------------+--------------+---------+
+4 rows in set
+
+mysql> -- (c)/(d) 3NF = BCNF table bill_medicine
++------------+-----------+------------------+---------------+--------+
+| patient_id | doctor_id | appointment_date | medicine_code | amount |
++------------+-----------+------------------+---------------+--------+
+| 1          | 1         | 2026-01-10       | M01           | 45.0   |
+| 1          | 1         | 2026-01-10       | M02           | 150.0  |
+| 1          | 6         | 2026-02-05       | M03           | 80.0   |
+| 2          | 1         | 2026-01-20       | M01           | 45.0   |
+| 4          | 1         | 2026-03-10       | M01           | 45.0   |
++------------+-----------+------------------+---------------+--------+
+5 rows in set
+
+(d) BCNF check: in every one of the 8 relations the determinant of each non-trivial FD is a superkey -> no further decomposition.
+Final BCNF schema: patient, department, doctor, medicine, ward_type, ward, appt_bill, bill_medicine.
+
+mysql> -- (e) original tuples
++-----------------+
+| original_tuples |
++-----------------+
+| 5               |
++-----------------+
+1 row in set
+
+mysql> -- (e) tuples after natural join of all BCNF relations
++---------------------------+
+| tuples_after_natural_join |
++---------------------------+
+| 5                         |
++---------------------------+
+1 row in set
+
+mysql> -- (e) set comparison
++---------------+-------------+------------+----------+
+| rows_original | rows_joined | rows_union | verdict  |
++---------------+-------------+------------+----------+
+| 5             | 5           | 5          | LOSSLESS |
++---------------+-------------+------------+----------+
+1 row in set
+
+mysql> SELECT * FROM fd_preservation;
++-------+---------------------------------------------------------------------------+-------------------------------------------------------------------------+
+| fd_no | original_fd                                                               | how_preserved                                                           |
++-------+---------------------------------------------------------------------------+-------------------------------------------------------------------------+
+| 1     | patient_id -> patient_name                                                | Directly: PRIMARY KEY of patient                                        |
+| 2     | patient_id -> patient_phone                                               | Directly: PRIMARY KEY of patient                                        |
+| 3     | doctor_id -> doctor_name                                                  | Directly: PRIMARY KEY of doctor                                         |
+| 4     | doctor_id -> doctor_specialization                                        | Directly: PRIMARY KEY of doctor                                         |
+| 5     | doctor_id -> dept_id                                                      | Directly: PRIMARY KEY of doctor                                         |
+| 6     | dept_id -> dept_name                                                      | Directly: PRIMARY KEY of department                                     |
+| 7     | ward_no -> ward_type                                                      | Directly: PRIMARY KEY of ward                                           |
+| 8     | ward_type -> ward_charges                                                 | Directly: PRIMARY KEY of ward_type                                      |
+| 9     | ward_no -> ward_charges                                                   | Derived: ward_no->ward_type (ward), ward_type->ward_charges (ward_type) |
+| 10    | doctor_id -> dept_name                                                    | Derived: doctor_id->dept_id (doctor), dept_id->dept_name (department)   |
+| 11    | {patient_id,doctor_id,appointment_date} -> bill_date,total_amount,ward_no | Directly: PRIMARY KEY of appt_bill                                      |
+| 12    | {patient_id,doctor_id,appointment_date,medicine_code} -> amount           | Directly: PRIMARY KEY of bill_medicine                                  |
+| 13    | medicine_code -> medicine_name                                            | Directly: PRIMARY KEY of medicine                                       |
++-------+---------------------------------------------------------------------------+-------------------------------------------------------------------------+
+13 rows in set
+All FDs preserved (11 directly, 2 by transitivity) -> dependency preserving.
+
+mysql> -- single-place update of a ward charge
++---------+-----------+--------------+
+| ward_no | ward_type | ward_charges |
++---------+-----------+--------------+
+| 301     | Private   | 3200         |
+| 101     | General   | 800.0        |
+| 201     | ICU       | 5000.0       |
++---------+-----------+--------------+
+3 rows in set

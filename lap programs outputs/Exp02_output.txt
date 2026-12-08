@@ -1,0 +1,146 @@
+========================================================================
+EXPERIMENT 2 - ER-to-Relational Mapping and Schema Creation : OUTPUT
+========================================================================
+HOW THIS OUTPUT WAS PRODUCED
+The MySQL server is not available in the chat environment, so the SAME data and the
+SAME logic of the .sql file were executed in SQLite 3.45 with the current date fixed to
+2026-12-09 (queries use relative dates, so on another day the dates and some counts shift).
+Row values and result sets are real; only MySQL-specific items (error-message text,
+EXPLAIN plans, timings) are marked as 'expected' where they appear.
+
+mysql> source Exp02_ER_to_Relational_Schema.sql;
+Query OK ... (database hospital_db, 9 tables created, data inserted)
+
+mysql> -- row-count check
++--------------+-------+
+| tbl          | rows_ |
++--------------+-------+
+| Department   | 8     |
+| Doctor       | 15    |
+| Patient      | 15    |
+| Ward         | 8     |
+| Appointment  | 15    |
+| Prescription | 15    |
+| Admission    | 15    |
+| Surgery      | 5     |
++--------------+-------+
+8 rows in set
+
+mysql> -- SELECT * FROM Department
++---------+------------------+------------+----------------+
+| dept_id | name             | location   | head_doctor_id |
++---------+------------------+------------+----------------+
+| 1       | Cardiology       | Block A    | 1              |
+| 2       | Neurology        | Block A    | 2              |
+| 3       | Orthopedics      | Block B    | 3              |
+| 4       | Pediatrics       | Block C    | 4              |
+| 5       | Dermatology      | Block B    | 5              |
+| 6       | General Medicine | Main Block | 6              |
+| 7       | ENT              | Block C    | 7              |
+| 8       | Gynecology       | Block D    | 8              |
++---------+------------------+------------+----------------+
+8 rows in set
+
+mysql> -- SELECT * FROM Doctor
++-----------+--------------------+--------------------+------------+---------+
+| doctor_id | name               | specialization     | phone      | dept_id |
++-----------+--------------------+--------------------+------------+---------+
+| 1         | Dr. Ravi Shankar   | Cardiologist       | 9885000001 | 1       |
+| 2         | Dr. Meera Iyer     | Neurologist        | 9885000002 | 2       |
+| 3         | Dr. Anil Reddy     | Orthopedic Surgeon | 9885000003 | 3       |
+| 4         | Dr. Sunita Rao     | Pediatrician       | 9885000004 | 4       |
+| 5         | Dr. Pooja Sharma   | Dermatologist      | 9885000005 | 5       |
+| 6         | Dr. Venu Gopal     | General Physician  | 9885000006 | 6       |
+| 7         | Dr. Farhan Ali     | ENT Specialist     | 9885000007 | 7       |
+| 8         | Dr. Kavitha Nair   | Gynecologist       | 9885000008 | 8       |
+| 9         | Dr. Prakash Rao    | Cardiologist       | 9885000009 | 1       |
+| 10        | Dr. Neha Gupta     | Neurologist        | 9885000010 | 2       |
+| 11        | Dr. Sridhar Babu   | Orthopedic Surgeon | 9885000011 | 3       |
+| 12        | Dr. Latha Kumari   | Pediatrician       | 9885000012 | 4       |
+| 13        | Dr. Imran Khan     | General Physician  | 9885000013 | 6       |
+| 14        | Dr. Divya Menon    | Dermatologist      | 9885000014 | 5       |
+| 15        | Dr. Harish Chandra | ENT Specialist     | 9885000015 | 7       |
++-----------+--------------------+--------------------+------------+---------+
+15 rows in set
+
+mysql> -- SELECT * FROM Patient
++------------+----------------+------------+-------------+------------+-------------+
+| patient_id | name           | dob        | blood_group | phone      | city        |
++------------+----------------+------------+-------------+------------+-------------+
+| 1          | Lakshmi Devi   | 1985-03-12 | B+          | 9440011001 | Anantapur   |
+| 2          | Suresh Babu    | 1978-07-25 | O+          | 9440011002 | Anantapur   |
+| 3          | Fatima Begum   | 1992-11-02 | A+          | 9440011003 | Anantapur   |
+| 4          | Venkat Naidu   | 1965-01-30 | AB+         | 9440011004 | Dharmavaram |
+| 5          | Anitha Kumari  | 2015-05-18 | O-          | 9440011005 | Anantapur   |
+| 6          | Ramana Murthy  | 1950-09-09 | B-          | 9440011006 | Hindupur    |
+| 7          | Sandhya Rani   | 2000-12-21 | A-          | 9440011007 | Anantapur   |
+| 8          | Mohammed Irfan | 1988-04-14 | O+          | 9440011008 | Tadipatri   |
+| 9          | Padmavathi     | 1972-08-08 | AB-         | 9440011009 | Anantapur   |
+| 10         | Harsha Vardhan | 1995-06-30 | B+          | 9440011010 | Anantapur   |
+| 11         | Kiran Kumar    | 1983-02-17 | A+          | 9440011011 | Anantapur   |
+| 12         | Swathi Reddy   | 1990-10-05 | O+          | 9440011012 | Kalyandurg  |
+| 13         | Gopal Krishna  | 1969-03-03 | B+          | 9440011013 | Anantapur   |
+| 14         | Meena Kumari   | 2010-01-19 | A+          | 9440011002 | Anantapur   |
+| 15         | Narasimha Rao  | 1958-11-11 | O+          | 9440011004 | Dharmavaram |
++------------+----------------+------------+-------------+------------+-------------+
+15 rows in set
+
+mysql> -- SELECT * FROM Appointment
++----------------+------------+-----------+------------+-----------+-----------+--------------+
+| appointment_id | patient_id | doctor_id | appt_date  | appt_time | status    | duration_min |
++----------------+------------+-----------+------------+-----------+-----------+--------------+
+| 1              | 1          | 1         | 2026-12-09 | 09:00:00  | confirmed | 30           |
+| 2              | 2          | 1         | 2026-12-09 | 09:30:00  | pending   | 20           |
+| 3              | 3          | 2         | 2026-12-10 | 10:00:00  | pending   | 45           |
+| 4              | 4          | 3         | 2026-12-07 | 11:00:00  | completed | 30           |
+| 5              | 5          | 4         | 2026-12-04 | 14:00:00  | completed | 25           |
+| 6              | 6          | 6         | 2026-12-11 | 09:00:00  | pending   | 30           |
+| 7              | 7          | 6         | 2026-12-08 | 10:30:00  | completed | 15           |
+| 8              | 8          | 5         | 2026-12-12 | 15:00:00  | confirmed | 20           |
+| 9              | 9          | 7         | 2026-11-29 | 12:00:00  | completed | 30           |
+| 10             | 10         | 8         | 2026-12-14 | 16:00:00  | pending   | 40           |
+| 11             | 1          | 6         | 2026-12-06 | 11:30:00  | completed | 20           |
+| 12             | 2          | 3         | 2025-11-04 | 10:00:00  | completed | 30           |
+| 13             | 11         | 1         | 2025-07-27 | 09:00:00  | completed | 30           |
+| 14             | 12         | 2         | 2026-12-16 | 13:00:00  | pending   | 30           |
+| 15             | 3          | 6         | 2026-11-19 | 10:00:00  | completed | 30           |
++----------------+------------+-----------+------------+-----------+-----------+--------------+
+15 rows in set
+
+mysql> -- SELECT * FROM Ward
++---------+-----------+----------+
+| ward_no | type      | capacity |
++---------+-----------+----------+
+| 101     | General   | 20       |
+| 102     | General   | 20       |
+| 201     | ICU       | 6        |
+| 202     | ICU       | 6        |
+| 301     | Private   | 4        |
+| 302     | Private   | 4        |
+| 401     | Maternity | 10       |
+| 501     | Pediatric | 12       |
++---------+-----------+----------+
+8 rows in set
+
+-- ON DELETE CASCADE demonstration (inside START TRANSACTION ... ROLLBACK)
+doctors_before = 15
+doctors_after_cascade (dept 8 deleted) = 14   (appointments left: 14)
+doctors_after_rollback = 15
+
+-- (d) CONSTRAINT VIOLATION TESTS  (messages below are the MySQL 8 messages expected for each statement;
+--     the statements were also tested in SQLite and all six were rejected by the corresponding constraint)
+V1 wrong blood group      : ERROR 3819 (HY000): Check constraint 'chk_patient_blood' is violated.
+V2 duplicate primary key  : ERROR 1062 (23000): Duplicate entry '1' for key 'patient.PRIMARY'
+V3 orphan foreign key     : ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails
+                            (`hospital_db`.`appointment`, CONSTRAINT `fk_appt_patient` FOREIGN KEY (`patient_id`) REFERENCES `patient` (`patient_id`) ON DELETE CASCADE ON UPDATE CASCADE)
+V4 NOT NULL violation     : ERROR 1048 (23000): Column 'name' cannot be null
+V5 duplicate UNIQUE phone : ERROR 1062 (23000): Duplicate entry '9885000001' for key 'doctor.uq_doctor_phone'
+V6 ward capacity = 0      : ERROR 3819 (HY000): Check constraint 'chk_ward_capacity' is violated.
+
+-- verification run (SQLite wording):
+V1 rejected -> CHECK constraint failed: blood_group IN ('A+','A-','B+','B-','O+','O-','AB+','AB-')
+V2 rejected -> UNIQUE constraint failed: Patient.patient_id
+V3 rejected -> FOREIGN KEY constraint failed
+V4 rejected -> NOT NULL constraint failed: Doctor.name
+V5 rejected -> UNIQUE constraint failed: Doctor.phone
+V6 rejected -> CHECK constraint failed: capacity>0
