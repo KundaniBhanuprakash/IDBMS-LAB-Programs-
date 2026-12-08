@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="ChatGPT" version="24.7.17" type="device">
+  <diagram id="exp6-crows foot" name="Experiment 6 - Crows' Foot">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Experiment 6: Hospital — Query Optimisation and Relational Algebra — Crows&amp;#x27; Foot notation" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1450" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ent1" value="&lt;b&gt;Appointment&lt;/b&gt;&lt;hr&gt;PK appointment_id&lt;br&gt;app_date&lt;br&gt;app_time&lt;br&gt;status&lt;br&gt;duration_minutes&lt;br&gt;FK patient_id&lt;br&gt;FK doctor_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="115" width="290" height="175" as="geometry"/>
+        </mxCell>
+        <mxCell id="ent2" value="&lt;b&gt;Patient&lt;/b&gt;&lt;hr&gt;PK patient_id&lt;br&gt;patient_name" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="530" y="115" width="290" height="175" as="geometry"/>
+        </mxCell>
+        <mxCell id="ent3" value="&lt;b&gt;Doctor&lt;/b&gt;&lt;hr&gt;PK doctor_id&lt;br&gt;doctor_name&lt;br&gt;FK dept_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="345" width="290" height="175" as="geometry"/>
+        </mxCell>
+        <mxCell id="ent4" value="&lt;b&gt;Department&lt;/b&gt;&lt;hr&gt;PK dept_id&lt;br&gt;department_name" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="530" y="345" width="290" height="175" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge1" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=ERone;startArrow=ERone;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent2" target="ent1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge2" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=ERone;startArrow=ERone;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent3" target="ent1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge3" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=ERone;startArrow=ERone;startFill=0;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent4" target="ent3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="notes" value="&lt;b&gt;Design notes&lt;/b&gt;&lt;br&gt;Index choices are physical design details, not separate ER entities. Appointment columns follow the experiment&amp;#x27;s query-optimisation schema." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;verticalAlign=top;spacing=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="575" width="1370" height="90" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
