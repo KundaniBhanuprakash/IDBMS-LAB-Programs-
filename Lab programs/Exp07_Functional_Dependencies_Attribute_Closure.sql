@@ -136,7 +136,6 @@ UNION ALL SELECT 'FD11-16 {patient_id,doctor_id,appointment_date} -> all billing
    GROUP BY patient_id, doctor_id, appointment_date
    HAVING COUNT(DISTINCT CONCAT_WS('|', bill_date, total_amount, medicine_codes,
                                     medicine_names, amounts, ward_no)) > 1) x
--- negative control: this is NOT a functional dependency (patient 1 saw two doctors)
 UNION ALL SELECT 'NOT an FD: patient_id -> doctor_id (expect > 0)', COUNT(*) FROM
   (SELECT patient_id FROM HOSPITAL_BILLING GROUP BY patient_id HAVING COUNT(DISTINCT doctor_id) > 1) x;
 
