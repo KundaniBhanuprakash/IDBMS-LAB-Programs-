@@ -155,13 +155,13 @@ BEGIN
 
     DELETE FROM closure_work;
 
-    -- start with X itself  (reflexivity)
+  
     INSERT IGNORE INTO closure_work (attr)
     SELECT TRIM(jt.a)
     FROM   JSON_TABLE(CONCAT('["', REPLACE(REPLACE(p_attrs, ' ', ''), ',', '","'), '"]'),
                       '$[*]' COLUMNS (a VARCHAR(40) PATH '$')) AS jt;
 
-    -- apply Armstrong's axioms (augmentation + transitivity) until a fixed point
+    
     WHILE v_new > 0 DO
         INSERT IGNORE INTO closure_work (attr)
         SELECT r.attr
