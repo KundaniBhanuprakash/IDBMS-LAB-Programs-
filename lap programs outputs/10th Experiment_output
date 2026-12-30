@@ -1,0 +1,49 @@
+======================================================================
+READ UNCOMMITTED
+======================================================================
+B reads amount: 5000.00
+A updates amount to 9999 (NOT committed)
+B reads amount: 9999.00 <- before A commits
+A rolls back
+B reads amount: 5000.00 <- the value 9999 never really existed
+
+======================================================================
+READ COMMITTED
+======================================================================
+B first read: 5000.00
+A updates amount to 8800 (NOT committed)
+B reads     : 5000.00 <- no dirty read
+A commits
+B reads     : 8800.00 <- same transaction, new value
+Value change seen by B: 5000.00 -> 8800.00
+
+======================================================================
+REPEATABLE READ
+======================================================================
+A COUNT (plain SELECT)  : 3
+B inserts a bill and commits
+A COUNT (plain SELECT)  : 3 <- snapshot read, no phantom
+A COUNT (... FOR SHARE) : 4 <- locking read, phantom appears
+
+======================================================================
+SERIALIZABLE
+======================================================================
+A COUNT: 3
+B tries to insert (waits up to 3 seconds)...
+B is BLOCKED by A's locks: Lock wait timeout exceeded; try restarting transaction
+A COUNT: 3 <- unchanged
+A commits and releases its locks
+B retries: insert succeeds. New COUNT: 4
+
+(e) SUMMARY
++------------------+-----------------------------+-----------+------------------------------------------------------------------+
+| Isolation level  | Phenomenon                  | Prevented | MySQL / PostgreSQL default behaviour                             |
++------------------+-----------------------------+-----------+------------------------------------------------------------------+
+| READ UNCOMMITTED | Dirty read                  | N         | MySQL allows it; PostgreSQL treats this level as READ COMMITTED  |
+| READ COMMITTED   | Dirty read                  | Y         | Default in PostgreSQL, not in MySQL                              |
+| READ COMMITTED   | Non-repeatable read         | N         | Both MySQL and PostgreSQL allow it at this level                 |
+| REPEATABLE READ  | Phantom read (plain SELECT) | Y         | MySQL default (snapshot); PostgreSQL also prevents it            |
+| REPEATABLE READ  | Phantom read (locking read) | N         | MySQL reads latest committed rows; PostgreSQL keeps its snapshot |
+| SERIALIZABLE     | Phantom read                | Y         | MySQL blocks the writer; PostgreSQL uses SSI and may abort one   |
++------------------+-----------------------------+-----------+------------------------------------------------------------------+
+Default level: MySQL = REPEATABLE READ, PostgreSQL = READ COMMITTED
