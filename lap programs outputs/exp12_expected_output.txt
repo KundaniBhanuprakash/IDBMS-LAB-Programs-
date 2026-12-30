@@ -1,0 +1,14 @@
+State at Crash: {'P1': 150, 'P2': 250, 'P3': 350}
+
+=== STARTING ARIES RECOVERY ===
+[Analysis] Active Txns at Crash (Losers): {'T2', 'T3'}
+[Analysis] Dirty Page Table (recLSN): {'P2': 5, 'P3': 7}
+[Redo] Replaying from LSN 5...
+  Redid LSN 5: P2 -> 250
+  Redid LSN 7: P3 -> 350
+[Undo] Rolling back loser transactions {'T2', 'T3'}...
+  Undid LSN 7 (T3): Restored P3 to 300 (Wrote CLR LSN 8)
+  Undid LSN 5 (T2): Restored P2 to 200 (Wrote CLR LSN 9)
+
+Final Recovered DB State: {'P1': 150, 'P2': 200, 'P3': 300}
+Verification Passed: Matches T1 committed, T2 & T3 rolled back.

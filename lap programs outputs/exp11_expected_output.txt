@@ -1,0 +1,21 @@
+--- PART (b): PRECEDENCE GRAPH & SERIALIZABILITY ---
+Schedule 1: T1_R(A), T2_R(A), T1_W(A), T2_W(A)
+  Edges: [('T1', 'T2'), ('T2', 'T1')] | Serializable: False | Serial Order: None
+Schedule 2: T1_R(A), T1_W(A), T2_R(A), T2_W(A)
+  Edges: [('T1', 'T2')] | Serializable: True | Serial Order: ['T1', 'T2']
+Schedule 3: T1_R(A), T2_R(B), T1_W(B), T2_W(A)
+  Edges: [('T1', 'T2'), ('T2', 'T1')] | Serializable: False | Serial Order: None
+Schedule 4: T1_W(A), T2_R(A), T3_W(A), T1_R(B), T3_W(B)
+  Edges: [('T1', 'T2'), ('T1', 'T3'), ('T2', 'T3')] | Serializable: True | Serial Order: ['T1', 'T2', 'T3']
+Schedule 5: T1_R(X), T2_W(X), T2_R(Y), T3_W(Y), T1_W(Z)
+  Edges: [('T1', 'T2'), ('T2', 'T3')] | Serializable: True | Serial Order: ['T1', 'T2', 'T3']
+
+--- PART (c): 2PL DEADLOCK DETECTION & RESOLUTION ---
+T1 granted X(A)
+T2 granted X(B)
+T3 granted X(C)
+T1 WAITING for X(B) held by {'T2'}
+T2 WAITING for X(C) held by {'T3'}
+T3 WAITING for X(A) held by {'T1'}
+Waits-For Graph: {'T1': {'T2'}, 'T2': {'T3'}, 'T3': {'T1'}}
+Deadlock Detected in Cycle: ['T1', 'T2', 'T3'] -> Aborting Youngest Transaction: T3

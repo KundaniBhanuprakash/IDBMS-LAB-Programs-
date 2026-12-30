@@ -1,0 +1,40 @@
+Retrieved Top-3 Contexts:
+ - Rule: A book is currently overdue if Loan.return_date IS NULL AND Loan.due_date < CURDATE().
+ - Table Loan (loan_id, copy_id, member_id, issue_date, due_date, return_date, fine): Tracks borrowing history and overdue fines.
+ - Relationship: BookCopy.branch_id references LibraryBranch.branch_id to locate the branch.
+
+Generated SQL:
+ SELECT lb.name, COUNT(l.loan_id) AS overdue_count FROM Loan l JOIN BookCopy bc ON l.copy_id = bc.copy_id JOIN LibraryBranch lb ON bc.branch_id = lb.branch_id WHERE l.return_date IS NULL AND l.due_date < CURDATE() GROUP BY lb.branch_id, lb.name;
+
+EXPERIMENT 15 — PART (a): TEXT-TO-SQL ERROR CLASSIFICATION
+
+# | Natural Language Query | Generated SQL Issue / Status | Error Classification
+1 | List all overdue books | WHERE return_date IS NULL AND due_date < CURDATE() | Correct
+2 | Count books per genre | SELECT genre, SUM(total_copies) FROM Book GROUP BY genre | Correct
+3 | Members who joined in 2025 | WHERE YEAR(join_date) = 2025 | Correct
+4 | Available copies in Main branch | Used Book.status = 'available' instead of Loan.return_date | Schema Hallucination
+5 | Top 5 authors by loan count | Joined Book directly to Loan skipping BookCopy | Join Error
+6 | Average fine paid per member | Used AVG(fine) without GROUP BY member_id | Aggregate Error
+7 | Copies never borrowed | LEFT JOIN Loan ON BookCopy.copy_id = Loan.copy_id WHERE loan_id IS NULL | Correct
+8 | Branches with highest fine revenue | JOIN BookCopy -> Loan -> LibraryBranch with SUM(fine) | Correct
+9 | Members with > 3 active loans | Filtered HAVING COUNT(*) > 3 before WHERE return_date IS NULL | Aggregate Error
+10 | Members borrowing from >2 branches in past year by membership_type sorted by fines | Joined Member, Loan, BookCopy, LibraryBranch with HAVING COUNT(DISTINCT branch_id) > 2 | Correct
+
+Computed Accuracy Rate: 6 / 10 = 60% (with Join and Aggregate errors being the most common failure patterns on multi-hop tables like Book -> BookCopy -> Loan).
+
+EXPERIMENT 15 — PART (c): DATA GOVERNANCE CHECKLIST
+
+Part (c): Data Governance Checklist (Library AI Application)
+GDPR Article 5 Principles
+Lawfulness, Fairness & Transparency: Privacy notice displayed during member registration explaining AI-powered recommendation and Text-to-SQL analytics.
+Purpose Limitation: Member loan history is used strictly for library operations and book recommendations, not sold to third parties.
+Data Minimisation: Exclude email and phone columns from the schema context passed to external LLM APIs.
+Accuracy: Automated validation triggers ensuring return_date and fine calculations are accurate before generating overdue notices.
+Storage Limitation: Anonymize Loan records older than 3 years after dues are cleared.
+India DPDP Act 2023 Requirements
+Consent: Explicit, itemized opt-in consent collected before profiling member reading habits for AI recommendations, with a 1-click withdrawal mechanism.
+Data Fiduciary Obligations: Maintain security safeguards (encryption at rest/transit), appoint a Data Protection Officer (DPO) contact, and enforce breach notification protocols.
+AI Governance
+Data Catalog: Maintain a metadata registry documenting table owners, PII tags (Member.email, Member.phone), and schema descriptions.
+Lineage Tracking: Log every Text-to-SQL prompt, retrieved FAISS schema chunks, generated SQL query, and execution result.
+Bias Audit Trail: Periodically evaluate AI book recommendations across membership_type and genre to ensure fair exposure without demographic skew.

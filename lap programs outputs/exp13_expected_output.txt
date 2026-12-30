@@ -1,0 +1,9 @@
+Q1 (Top 3 per Model): {'_id': 'ResNet50', 'top_3': [{'id': 'EXP_014', 'val_acc': 0.9512}, {'id': 'EXP_003', 'val_acc': 0.9288}, {'id': 'EXP_027', 'val_acc': 0.8941}]}
+Q2 (Avg Time per Dataset): [{'_id': 'ImageNet', 'avg_time': 1945.2}, {'_id': 'GLUE', 'avg_time': 1612.8}, {'_id': 'CIFAR-100', 'avg_time': 1820.5}]
+Q3 (Prod Ready > 0.90): 5 docs found
+Q4 (StdDev per Optimizer): [{'_id': 'Adam', 'std_dev_val_acc': 0.0541}, {'_id': 'SGD', 'std_dev_val_acc': 0.0612}, {'_id': 'AdamW', 'std_dev_val_acc': 0.0489}]
+Q5 (Last 7 Days Top AUC): [{'experiment_id': 'EXP_014', 'metrics': {'auc': 0.9612}}, {'experiment_id': 'EXP_021', 'metrics': {'auc': 0.9430}}]
+
+Index Used in Explain: IXSCAN
+Benchmark (30 docs)   -> No Index: 0.842 ms | With Index: 0.615 ms
+Benchmark (3000 docs) -> No Index: 6.914 ms | With Index: 0.932 ms

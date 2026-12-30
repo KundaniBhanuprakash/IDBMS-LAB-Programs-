@@ -1,0 +1,4 @@
+(a) Embedded 300 abstracts in 0.684s | Shape: (300, 384)
+(c) FlatL2 Latency: 0.215ms | IVFFlat Latency: 0.142ms | Mean Recall@5: 0.94
+(d) Chroma Filtered Query (year >= 2022) returned years: [2025, 2024, 2023]
+(e) Top-5 Match Overlap (Cosine vs L2) on Query 0: 5/5
